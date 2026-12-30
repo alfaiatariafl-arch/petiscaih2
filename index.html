@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#a91f18">
+<link rel="manifest" href="manifest.json">
+<title>BAH! PETISCAIH</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1ec;color:#252525;font-family:Arial,sans-serif}
+header{background:linear-gradient(130deg,#a91f18,#d9271c);color:white;padding:22px 17px;border-bottom:5px solid #e9bd38}
+header h1{margin:0;font-size:25px;font-weight:900}
+header p{margin:6px 0 0;font-size:12px}
+nav{display:flex;overflow-x:auto;gap:7px;padding:12px;background:white;position:sticky;top:0;z-index:2}
+nav button{white-space:nowrap;background:#eee;border:0;border-radius:20px;padding:11px 15px;font-weight:bold}
+nav button.active{background:#222;color:white}
+main{padding:15px;max-width:700px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:24px;margin:8px 0 17px}
+h3{margin-top:0}
+.card{background:white;padding:17px;border-radius:17px;margin:13px 0;box-shadow:0 4px 15px #0000000a;border:1px solid #eee}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:white;padding:15px;border-radius:15px}
+.stat span{font-size:12px;color:#777}
+.stat strong{display:block;font-size:20px;margin-top:8px}
+.red{background:#c9251c;color:white}
+.red span{color:#ffe0dc}
+.yellow{background:#f2c746}
+label{display:block;font-size:13px;font-weight:bold;margin:13px 0}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin-top:6px;font-size:16px;background:white}
+button{cursor:pointer}
+.action{background:#c9251c;color:white;border:0;border-radius:11px;padding:14px;font-weight:bold;width:100%;margin-top:10px}
+.secondary{background:#eee;color:#222;border:0;border-radius:10px;padding:12px;font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.category{padding:14px 8px;border:1px solid #e7e0d7;border-radius:12px;background:#fff;font-weight:bold}
+.category.active{background:#f7e9bd;border:2px solid #c9251c}
+.small{font-size:12px;color:#777}
+.total{font-size:22px;font-weight:900;display:flex;justify-content:space-between;padding:16px 0}
+.hidden{display:none}
+footer{text-align:center;color:#888;padding:22px;font-size:11px}
+.danger{background:#fce7e5;color:#a91f18;border:0;border-radius:8px;padding:7px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>BAH! PETISCAIH</h1>
+<p>GESTÃO • VENDAS • ESTOQUE • CAIXA</p>
+</header>
+
+<nav>
+<button class="active" onclick="page('inicio',this)">Início</button>
+<button onclick="page('venda',this)">Nova venda</button>
+<button onclick="page('produtos',this)">Produtos</button>
+<button onclick="page('movimentos',this)">Despesas</button>
+<button onclick="page('relatorios',this)">Relatórios</button>
+</nav>
+
+<main>
+
+<section id="inicio" class="page active">
+<h2>Resumo do dia</h2>
+<div class="stats">
+<div class="stat red"><span>Vendas de hoje</span><strong id="vHoje">R$ 0,00</strong></div>
+<div class="stat"><span>Despesas</span><strong id="dHoje">R$ 0,00</strong></div>
+<div class="stat yellow"><span>Saldo do dia</span><strong id="sHoje">R$ 0,00</strong></div>
+<div class="stat"><span>Quantidade de vendas</span><strong id="qHoje">0</strong></div>
+</div>
+<div class="card">
+<h3>Últimas vendas</h3>
+<div id="ultimas">Nenhuma venda registrada.</div>
+</div>
+<button class="action" onclick="page('venda')">+ REGISTRAR VENDA</button>
+</section>
+
+<section id="venda" class="page">
+<h2>Nova venda</h2>
+<div class="card">
+<h3>1. Escolha a categoria</h3>
+<div class="grid" id="categorias"></div>
+<label>Produto
+<select id="produtoVenda"></select>
+</label>
+<div class="grid">
+<label>Quantidade
+<input type="number" id="quantidade" value="1" min="1">
+</label>
+<label>Preço unitário
+<input type="number" id="precoVenda" step="0.01" min="0">
+</label>
+</div>
+<button class="action" onclick="adicionarItem()">ADICIONAR À VENDA</button>
+</div>
+
+<div class="card">
+<h3>2. Produtos selecionados</h3>
+<div id="carrinho">Nenhum produto selecionado.</div>
+<div class="total"><span>Total</span><span id="totalVenda">R$ 0,00</span></div>
+<label>Forma de pagamento
+<select id="pagamento">
+<option>Dinheiro</option>
+<option>Pix</option>
+<option>Cartão</option>
+</select>
+</label>
+<button class="action" onclick="finalizarVenda()">FINALIZAR VENDA</button>
+</div>
+</section>
+
+<section id="produtos" class="page">
+<h2>Cadastro de produtos</h2>
+<div class="card">
+<label>Nome do produto
+<input id="nomeProduto" placeholder="Ex.: Pastel de camarão">
+</label>
+<label>Categoria
+<select id="categoriaProduto">
+<option>Lanches</option>
+<option>Pastéis</option>
+<option>Porções</option>
+<option>Bebidas</option>
+<option>Sacolé</option>
+<option>Sorvete no copo</option>
+<option>Sorvete na casquinha</option>
+<option>Outros</option>
+</select>
+</label>
+<label>Preço de venda
+<input id="valorProduto" type="number" step="0.01" min="0">
+</label>
+<label>Estoque inicial
+<input id="estoqueProduto" type="number" min="0" value="0">
+</label>
+<button class="action" onclick="salvarProduto()">SALVAR PRODUTO</button>
+</div>
+<div class="card">
+<h3>Produtos cadastrados</h3>
+<div id="listaProdutos"></div>
+</div>
+</section>
+
+<section id="movimentos" class="page">
+<h2>Despesas e movimentações</h2>
+<div class="card">
+<label>Descrição
+<input id="descricao" placeholder="Ex.: Compra de ingredientes">
+</label>
+<label>Valor
+<input id="valorMovimento" type="number" step="0.01">
+</label>
+<label>Forma de pagamento
+<select id="pagMovimento">
+<option>Dinheiro</option><option>Pix</option><option>Cartão</option>
+</select>
+<button class="action" onclick="salvarDespesa()">REGISTRAR DESPESA</button>
+</div>
+<div class="card">
+<h3>Movimentações recentes</h3>
+<div id="listaMovimentos"></div>
+</div>
+</section>
+
+<section id="relatorios" class="page">
+<h2>Relatórios</h2>
+<div class="card">
+<h3>Resumo do mês</h3>
+<div id="resumoMes"></div>
+</div>
+<div class="card">
+<h3>Produtos mais vendidos</h3>
+<div id="maisVendidos"></div>
+</div>
+<div class="card">
+<h3>Backup de segurança</h3>
+<p class="small">Exporte seus dados para guardar uma cópia.</p>
+<button class="secondary" onclick="exportar()">EXPORTAR BACKUP</button>
+<label class="secondary" style="display:block;text-align:center">
+IMPORTAR BACKUP
+<input type="file" id="arquivoBackup" accept=".json" onchange="importar(event)">
+</label>
+</div>
+</section>
+
+</main>
+<footer>BAH! PETISCAIH • Gestão local</footer>
+
+<script>
+const CHAVE="bah_petiscaih_dados_v1";
+const categorias=["Lanches","Pastéis","Porções","Bebidas","Sacolé","Sorvete no copo","Sorvete na casquinha","Outros"];
+let dados=JSON.parse(localStorage.getItem(CHAVE)||'{"produtos":[],"vendas":[],"despesas":[]}');
+let categoriaAtual="Lanches";
+let carrinho=[];
+
+function salvar(){localStorage.setItem(CHAVE,JSON.stringify(dados));atualizar()}
+function moeda(v){return Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
+function hoje(){return new Date().toLocaleDateString("en-CA")}
+function escapar(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function page(id,btn){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+atualizar();
+}
+
+function desenharCategorias(){
+document.getElementById("categorias").innerHTML=categorias.map(c=>
+`<button class="category ${c===categoriaAtual?'active':''}" onclick="escolherCategoria('${c}')">${c}</button>`
+).join("");
+atualizarProdutosVenda();
+}
+function escolherCategoria(c){categoriaAtual=c;desenharCategorias()}
+function atualizarProdutosVenda(){
+let ps=dados.produtos.filter(p=>p.categoria===categoriaAtual);
+document.getElementById("produtoVenda").innerHTML=ps.length?
+ps.map(p=>`<option value="${p.id}">${escapar(p.nome)} — ${moeda(p.preco)}</option>`).join(""):'<option value="">Nenhum produto cadastrado</option>';
+let p=ps[0];document.getElementById("precoVenda").value=p?p.preco:"";
+}
+document.getElementById("produtoVenda").onchange=()=>{
+let p=dados.produtos.find(x=>x.id===document.getElementById("produtoVenda").value);
+document.getElementById("precoVenda").value=p?p.preco:"";
+};
+
+function salvarProduto(){
+let nome=document.getElementById("nomeProduto").value.trim();
+let categoria=document.getElementById("categoriaProduto").value;
+let preco=Number(document.getElementById("valorProduto").value);
+let estoque=Number(document.getElementById("estoqueProduto").value)||0;
+if(!nome||!Number.isFinite(preco)||preco<0){alert("Informe o nome e o preço corretamente.");return}
+dados.produtos.push({id:Date.now()+Math.random(),nome,categoria,preco,estoque});
+document.getElementById("nomeProduto").value="";
+document.getElementById("valorProduto").value="";
+document.getElementById("estoqueProduto").value=0;
+salvar();alert("Produto cadastrado!");
+}
+
+function adicionarItem(){
+let id=document.getElementById("produtoVenda").value;
+let p=dados.produtos.find(x=>String(x.id)===String(id));
+let q=Number(document.getElementById("quantidade").value);
+let preco=Number(document.getElementById("precoVenda").value);
+if(!p||q<1||preco<0){alert("Selecione o produto e confira os dados.");return}
+if(p.estoque>0&&p.estoque<q){alert("Estoque insuficiente.");return}
+carrinho.push({id:p.id,nome:p.nome,q,preco,total:q*preco});
+desenharCarrinho();
+document.getElementById("quantidade").value=1;
+}
+function desenharCarrinho(){
+document.getElementById("carrinho").innerHTML=carrinho.length?carrinho.map((i,n)=>
+`<div class="row"><span>${i.q}x ${escapar(i.nome)}</span><b>${moeda(i.total)} <button class="danger" onclick="removerItem(${n})">×</button></b></div>`
+).join(""):"Nenhum produto selecionado.";
+document.getElementById("totalVenda").textContent=moeda(carrinho.reduce((a,i)=>a+i.total,0));
+}
+function removerItem(n){carrinho.splice(n,1);desenharCarrinho()}
+function finalizarVenda(){
+if(!carrinho.length){alert("Adicione produtos à venda.");return}
+for(let i of carrinho){let p=dados.produtos.find(x=>x.id===i.id);if(p.estoque>0&&p.estoque<i.q){alert("Estoque insuficiente para "+p.nome);return}}
+carrinho.forEach(i=>{let p=dados.produtos.find(x=>x.id===i.id);if(p.estoque>0)p.estoque-=i.q});
+dados.vendas.push({data:hoje(),itens:[...carrinho],total:carrinho.reduce((a,i)=>a+i.total,0),pagamento:document.getElementById("pagamento").value});
+carrinho=[];salvar();desenharCarrinho();alert("Venda registrada com sucesso!");page("inicio");
+}
+function salvarDespesa(){
+let descricao=document.getElementById("descricao").value.trim();
+let valor=Number(document.getElementById("valorMovimento").value);
+if(!descricao||valor<=0){alert("Informe descrição e valor.");return}
+dados.despesas.push({data:hoje(),descricao,valor,pagamento:document.getElementById("pagMovimento").value});
+document.getElementById("descricao").value="";
+document.getElementById("valorMovimento").value="";
+salvar();alert("Despesa registrada!");
+}
+function atualizar(){
+let v=dados.vendas.filter(x=>x.data===hoje());
+let d=dados.despesas.filter(x=>x.data===hoje());
+let total=v.reduce((a,x)=>a+x.total,0);
+let despesas=d.reduce((a,x)=>a+x.valor,0);
+document.getElementById("vHoje").textContent=moeda(total);
+document.getElementById("dHoje").textContent=moeda(despesas);
+document.getElementById("sHoje").textContent=moeda(total-despesas);
+document.getElementById("qHoje").textContent=v.length;
+document.getElementById("ultimas").innerHTML=v.length?v.slice(-6).reverse().map(x=>`<div class="row"><span>${x.pagamento}</span><b>${moeda(x.total)}</b></div>`).join(""):"Nenhuma venda registrada.";
+document.getElementById("listaProdutos").innerHTML=dados.produtos.length?dados.produtos.map(p=>`<div class="row"><span><b>${escapar(p.nome)}</b><br><small>${p.categoria} · Estoque ${p.estoque}</small></span><b>${moeda(p.preco)}</b></div>`).join(""):"Nenhum produto cadastrado.";
+document.getElementById("listaMovimentos").innerHTML=dados.despesas.length?dados.despesas.slice(-10).reverse().map(x=>`<div class="row"><span>${escapar(x.descricao)}<br><small>${x.data} · ${x.pagamento}</small></span><b>${moeda(x.valor)}</b></div>`).join(""):"Nenhuma despesa.";
+let mes=hoje().slice(0,7);
+let vm=dados.vendas.filter(x=>x.data.startsWith(mes));
+let dm=dados.despesas.filter(x=>x.data.startsWith(mes));
+let tv=vm.reduce((a,x)=>a+x.total,0),td=dm.reduce((a,x)=>a+x.valor,0);
+document.getElementById("resumoMes").innerHTML=`<div class="row">Vendas <b>${moeda(tv)}</b></div><div class="row">Despesas <b>${moeda(td)}</b></div><div class="row">Saldo <b>${moeda(tv-td)}</b></div>`;
+let ranking={};vm.forEach(x=>x.itens.forEach(i=>ranking[i.nome]=(ranking[i.nome]||0)+i.q));
+let top=Object.entries(ranking).sort((a,b)=>b[1]-a[1]);
+document.getElementById("maisVendidos").innerHTML=top.length?top.map(x=>`<div class="row">${escapar(x[0])}<b>${x[1]} un.</b></div>`).join(""):"Ainda não há vendas.";
+desenharCategorias();
+}
+function exportar(){
+let a=document.createElement("a"),blob=new Blob([JSON.stringify(dados,null,2)],{type:"application/json"});
+a.href=URL.createObjectURL(blob);a.download="backup-bah-petiscaih.json";a.click();URL.revokeObjectURL(a.href);
+}
+function importar(e){
+let f=e.target.files[0];if(!f)return;
+let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.produtos)||!Array.isArray(d.vendas)||!Array.isArray(d.despesas))throw Error();if(confirm("Substituir os dados atuais pelo backup?")){dados=d;salvar();alert("Backup importado!")}}catch(err){alert("Arquivo inválido.")}};r.readAsText(f);
+}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+atualizar();
+</script>
+</body>
+</html>

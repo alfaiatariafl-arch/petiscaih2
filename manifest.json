@@ -1,0 +1,9 @@
+{
+  "name": "BAH! PETISCAIH",
+  "short_name": "BAH! PETISCAIH",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f1ec",
+  "theme_color": "#a91f18"
+}
